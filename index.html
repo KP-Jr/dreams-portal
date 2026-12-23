@@ -6766,14 +6766,14 @@ function celebrate() {
     $("#app").classList.remove("blur");
     setTimeout(() => o.remove(), 450);
   };
-  setTimeout(end, 5000);
+  setTimeout(end, 50000);
   (function loop(now) {
     if (done) return;
     const e = now - t0;
     cx.clearRect(0, 0, W, H);
-    if (e < 4200) {
-      if (Math.random() < .22) B.push({ x: Math.random() * W, y: H + 70 * dpr, r: (22 + Math.random() * 18) * dpr, v: (1.8 + Math.random() * 2.4) * dpr, c: rc(), pop: H * (.1 + Math.random() * .6), ph: Math.random() * 6 });
-      if (Math.random() < .5) P.push({ x: Math.random() * W, y: -20, vx: (Math.random() - .5) * 3 * dpr, vy: (2 + Math.random() * 3) * dpr, w: (4 + Math.random() * 6) * dpr, c: rc(), r: Math.random() * 6, vr: (Math.random() - .5) * .4, rib: Math.random() < .5, a: 1 });
+    if (e < 48000) {
+      if (Math.random() < .09) B.push({ x: Math.random() * W, y: H + 70 * dpr, r: (22 + Math.random() * 18) * dpr, v: (1.8 + Math.random() * 2.4) * dpr, c: rc(), pop: H * (.1 + Math.random() * .6), ph: Math.random() * 6 });
+      if (Math.random() < .3) P.push({ x: Math.random() * W, y: -20, vx: (Math.random() - .5) * 3 * dpr, vy: (2 + Math.random() * 3) * dpr, w: (4 + Math.random() * 6) * dpr, c: rc(), r: Math.random() * 6, vr: (Math.random() - .5) * .4, rib: Math.random() < .5, a: 1 });
     }
     for (let i = B.length - 1; i >= 0; i--) {
       const b = B[i];
@@ -6806,7 +6806,7 @@ function celebrate() {
       p.vy += .12 * dpr;
       p.vx *= .99;
       p.r += p.vr;
-      if (e > 3800) p.a -= .02;
+      if (e > 48800) p.a -= .02;
       if (p.y > H + 30 || p.a <= 0) {
         P.splice(i, 1);
         continue;
