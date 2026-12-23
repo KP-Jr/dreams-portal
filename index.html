@@ -322,6 +322,14 @@ html,body{background-color:#040207}
 #bday .bdn{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;text-shadow:0 2px 16px #000,0 0 24px rgba(209,31,182,.8)}
 .bub.me{background:linear-gradient(115deg,rgba(47,124,240,.55),rgba(138,43,226,.55) 55%,rgba(209,31,182,.55))!important;backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.14)}
 .bub.th{background:rgba(255,255,255,.09)!important;backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.1)}
+.bub{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rxc{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:1px 8px;font-size:12.5px;cursor:pointer}
+.rxc.me{border-color:#d9b6ff;background:rgba(138,43,226,.45)}
+.rxrow{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 12px;margin:0 -4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rxrow::-webkit-scrollbar{display:none}
+.rxrow span{font-size:32px;flex:none;padding:2px 7px;cursor:pointer;border-radius:14px;line-height:1.2}
+.rxrow span.on{background:rgba(138,43,226,.5)}
 </style>
 </head>
 <body>
@@ -6153,7 +6161,7 @@ const officeOf = (mid) => OFFICES.find((o) => o.holder === mid);
 const SPACE_MEMBERS = MEMBERS.filter((m) => !officeOf(m.id));
 const KEY = "dtr_portal_cloud_v1";
 const CFG = { url: "https://qwdfxytmuxfzzdftijwx.supabase.co", key: "sb_publishable_Jh9oz33Qnt8r2ILPAO9Rxw_FUdvLhw4" };
-const COLLS = ["posts", "minutes", "events", "cases", "prospects", "files", "msgs", "notifs", "projects", "gpick", "biz", "loans"];
+const COLLS = ["posts", "minutes", "events", "cases", "prospects", "files", "msgs", "notifs", "projects", "gpick", "biz", "loans", "reacts"];
 function fresh() {
   return {
     phones: {},
@@ -6162,6 +6170,7 @@ function fresh() {
     gpick: [],
     biz: [],
     loans: [],
+    reacts: [],
     minutes: [],
     events: [],
     fin: finBlank(),
@@ -7278,6 +7287,14 @@ function grpMark() {
   if (!l.length) return;
   try { localStorage.setItem(grpKey(), String(l[l.length - 1].ts)); } catch (e) {}
 }
+const RX = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F62E}", "\u{1F622}", "\u{1F44F}", "\u{1F64F}", "\u{1F525}", "\u{1F389}", "\u{1F60D}", "\u{1F621}", "\u{1F4AF}", "\u{1F44E}", "\u{1F91D}", "\u{1F601}", "\u{1F973}", "\u{1F4AA}", "\u{1F914}"];
+function rxHtml(mid) {
+  const l = DB.reacts.filter((r) => r.mid === mid);
+  if (!l.length) return "";
+  const g = {};
+  l.forEach((r) => (g[r.e] = g[r.e] || []).push(r.by));
+  return `<div class="rxs">${Object.entries(g).map(([e, w]) => `<span class="rxc ${w.includes(SES.me) ? "me" : ""}" data-a="react" data-id="${esc(mid)}" data-e="${e}" title="${esc(w.map((x) => MEM(x).short).join(", "))}">${e}${w.length > 1 ? " " + w.length : ""}</span>`).join("")}</div>`;
+}
 const peerName = (p) => p === GRP ? "Group chat" : MEM(p).short;
 const chatOk = (m) => m.type === "text" || m.type === "image";
 const threadOf = (peer) => peer === GRP ? DB.msgs.filter((m) => chatOk(m) && m.to === GRP) : DB.msgs.filter((m) => chatOk(m) && m.to !== GRP && (m.from === SES.me && m.to === peer || m.from === peer && m.to === SES.me));
@@ -7322,7 +7339,7 @@ function chatScreen(peer) {
   ${rbarHtml()}
   <form data-f="msg" class="cform"><label class="ico" aria-label="Photo">${I.image}<input type="file" accept="image/*" id="imgin" hidden></label><textarea name="t" id="mt" rows="1" placeholder="Type a message…" autocomplete="off" enterkeyhint="enter"></textarea><button class="ico go" type="submit" aria-label="Send">${I.send}</button></form></div>`;
 }
-const chatSig = (peer) => threadOf(peer).map((m) => m.id + (m.seen ? "s" : "")).join();
+const chatSig = (peer) => threadOf(peer).map((m) => m.id + (m.seen ? "s" : "")).join() + "|" + DB.reacts.map((r) => r.id + r.e).join();
 function chatMsgs(peer) {
   const th = threadOf(peer);
   if (!th.length) return '<p class="xs mut" style="text-align:center;margin-top:20px">Say hello \u{1F44B}</p>';
@@ -7346,7 +7363,7 @@ function chatMsgs(peer) {
       const oo = officeOf(m.from);
       snd = `<div class="snd" style="color:${colorOf(m.from)}">${esc(MEM(m.from).short)}${oo ? " \xB7 " + esc(oo.label) : ""}</div>`;
     }
-    out += `<div class="bub ${mine ? "me" : "th"}" data-mid="${esc(m.id)}">${snd}${P.fw ? '<div class="fwd">\u21AA Forwarded</div>' : ""}${q}${m.type === "image" ? `<img src="${m.content}" loading="lazy" data-a="zoom" alt="Photo">` : esc(P.c)}<small>${clock(m.ts)}${peer === GRP ? "" : tick}</small><span class="bmn" data-a="msgMenu" data-id="${esc(m.id)}">${I.dots}</span></div>`;
+    out += `<div class="bub ${mine ? "me" : "th"}" data-mid="${esc(m.id)}">${snd}${P.fw ? '<div class="fwd">\u21AA Forwarded</div>' : ""}${q}${m.type === "image" ? `<img src="${m.content}" loading="lazy" data-a="zoom" alt="Photo">` : esc(P.c)}${rxHtml(m.id)}<small>${clock(m.ts)}${peer === GRP ? "" : tick}</small><span class="bmn" data-a="msgMenu" data-id="${esc(m.id)}">${I.dots}</span></div>`;
   });
   return out;
 }
@@ -7704,10 +7721,20 @@ const ACT = {
     save();
     render();
   },
+  react(t) {
+    const mid = t.dataset.id, e = t.dataset.e, key = mid + "_" + SES.me;
+    if (!DB.msgs.some((m) => m.id === mid)) return;
+    sheet("");
+    const cur = DB.reacts.find((r) => r.id === key);
+    DB.reacts = DB.reacts.filter((r) => r.id !== key);
+    if (!cur || cur.e !== e) DB.reacts.push({ id: key, mid, by: SES.me, e, ts: Date.now() });
+    save();
+    chatRefresh(false);
+  },
   msgMenu(t) {
     const m = DB.msgs.find((x) => x.id === t.dataset.id);
     if (!m) return;
-    sheet(`<h3 style="margin-bottom:4px">Message</h3><div class="xs mut" style="margin-bottom:8px">${esc(mplain(m).slice(0, 80))}</div><div class="amenu"><button class="btn block" data-a="mReply" data-id="${m.id}">${I.reply} &nbsp;Reply</button><button class="btn ghost block" data-a="mFwd" data-id="${m.id}">${I.fwdI} &nbsp;Forward</button>${m.type === "text" ? `<button class="btn ghost block" data-a="mCopy" data-id="${m.id}">${I.copy} &nbsp;Copy</button>` : `<button class="btn ghost block" data-a="mSave" data-id="${m.id}">Open photo</button>`}<button class="btn ghost block" data-a="closeSheet">Cancel</button></div>`);
+    sheet(`<div class="rxrow">${RX.map((e) => `<span data-a="react" data-id="${m.id}" data-e="${e}" class="${DB.reacts.some((r) => r.id === m.id + "_" + SES.me && r.e === e) ? "on" : ""}">${e}</span>`).join("")}</div><h3 style="margin-bottom:4px">Message</h3><div class="xs mut" style="margin-bottom:8px">${esc(mplain(m).slice(0, 80))}</div><div class="amenu"><button class="btn block" data-a="mReply" data-id="${m.id}">${I.reply} &nbsp;Reply</button><button class="btn ghost block" data-a="mFwd" data-id="${m.id}">${I.fwdI} &nbsp;Forward</button>${m.type === "text" ? `<button class="btn ghost block" data-a="mCopy" data-id="${m.id}">${I.copy} &nbsp;Copy</button>` : `<button class="btn ghost block" data-a="mSave" data-id="${m.id}">Open photo</button>`}<button class="btn ghost block" data-a="closeSheet">Cancel</button></div>`);
   },
   mReply(t) {
     sheet("");
@@ -8280,7 +8307,7 @@ function startSession(id, tok, msg) {
   toast(msg);
   pull();
 }
-const sig = () => JSON.stringify([DB.notifs.length, DB.posts, DB.msgs.length, DB.fin, DB.events, DB.minutes.map((m) => m.status + m.title), DB.phones, DB.resets, DB.status, DB.giver, DB.projects, DB.gpick, DB.biz, DB.loans, DB.rotation, onlineIds().join(), (DB.files || []).length]);
+const sig = () => JSON.stringify([DB.notifs.length, DB.posts, DB.msgs.length, DB.fin, DB.events, DB.minutes.map((m) => m.status + m.title), DB.phones, DB.resets, DB.status, DB.giver, DB.projects, DB.gpick, DB.biz, DB.loans, DB.reacts, DB.rotation, onlineIds().join(), (DB.files || []).length]);
 let LASTSIG = "";
 function typing() {
   const a = document.activeElement;
@@ -8414,5 +8441,51 @@ window.addEventListener("popstate", () => {
 render();
 if (SES.tok) pull();
 </script>
-</body>
+<script>
+(function () {
+  let st = null, lastLong = 0;
+  document.addEventListener("touchstart", (e) => {
+    const t = e.target, b = t.closest && t.closest(".bub[data-mid]");
+    if (!b || t.closest(".bmn,.rxc,.qt") || e.touches.length !== 1) return;
+    st = { b, x: e.touches[0].clientX, y: e.touches[0].clientY, sw: false, dx: 0, long: false };
+    st.tm = setTimeout(() => {
+      if (!st) return;
+      st.long = true;
+      lastLong = Date.now();
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) {}
+      ACT.msgMenu({ dataset: { id: b.dataset.mid } });
+    }, 450);
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!st) return;
+    const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(st.tm);
+    if (!st.long && dx > 10 && Math.abs(dy) < dx * 0.6) {
+      st.sw = true;
+      st.dx = dx;
+      st.b.style.transition = "none";
+      st.b.style.transform = "translateX(" + Math.min(dx, 80) + "px)";
+    }
+  }, { passive: true });
+  const endT = () => {
+    if (!st) return;
+    clearTimeout(st.tm);
+    const s = st;
+    st = null;
+    if (s.sw) {
+      s.b.style.transition = "transform .2s";
+      s.b.style.transform = "";
+      if (s.dx > 60) ACT.mReply({ dataset: { id: s.b.dataset.mid } });
+    }
+  };
+  document.addEventListener("touchend", endT, { passive: true });
+  document.addEventListener("touchcancel", endT, { passive: true });
+  document.addEventListener("click", (e) => {
+    if (Date.now() - lastLong < 600 && e.target.closest && e.target.closest(".bub")) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+})();
+</script></body>
 </html>
