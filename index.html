@@ -343,7 +343,20 @@ b,strong,th,h1,h2,h3,h4{font-weight:600}
 .rbox .rl.fade{opacity:0}
 .mom{margin:12px 0 0;padding:12px 0}
 .momt .av{width:46px;height:46px}.momt b{font-size:15px}
+.pbn{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:rgba(138,43,226,.18);border:1px solid rgba(176,125,255,.45);font-size:13px}.pbn b{font-weight:600}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2a0c4a">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function (OneSignal) {
+  try {
+    await OneSignal.init({ appId: "7aa9b23f-1533-4c0f-ab65-84247719ee93", serviceWorkerPath: "OneSignalSDKWorker.js", serviceWorkerParam: { scope: "/dreams-portal/" }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true });
+  } catch (e) {}
+});
+</script>
 </head>
 <body>
 <div id="app"><div style="padding:40px 24px;text-align:center;color:#fff;font:16px sans-serif">Loading the portal…</div></div>
@@ -6665,9 +6678,30 @@ function homeView() {
   <div class="ic" data-a="notifs" id="bell">${I.bell}${un ? `<span class="badge">${un}</span>` : ""}</div>
   <div class="ic" data-a="logout" title="Log out">${I.out}</div></div>
   <div class="hgreet"><div class="d">${dt}</div><h1>${greetWord()}, ${esc(GN[me.id] || me.short)}</h1><div class="s">${MEMBERS.length} members \xB7 ${up} upcoming event${up === 1 ? "" : "s"}</div></div>
-  ${slidesHtml()}
+  ${pushBanner()}${slidesHtml()}
   <div class="rtitle">RULES AND REGULATIONS</div><div class="rbox" id="rules">${rulesInner()}</div>${momBar()}`;
 }
+function pushBanner() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = window.matchMedia && matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (ios && !standalone) return `<div class="pbn"><div class="grow2"><b>Get phone notifications</b><div class="xs mut">On iPhone: tap the Share button, choose <b>Add to Home Screen</b>, then open the portal from its icon.</div></div></div>`;
+  if (!("Notification" in window)) return "";
+  if (Notification.permission === "default") return `<div class="pbn"><div class="grow2"><b>Phone notifications</b><div class="xs mut">Get a pop-up for messages and announcements.</div></div><button class="btn sm" data-a="pushOn">Turn on</button></div>`;
+  if (Notification.permission === "denied") return `<div class="pbn"><div class="grow2"><b>Notifications are blocked</b><div class="xs mut">Open the browser's site settings for this page and allow Notifications.</div></div></div>`;
+  return "";
+}
+let PUSHME = null;
+setInterval(() => {
+  try {
+    if (SES.me && PUSHME !== SES.me) {
+      PUSHME = SES.me;
+      const me = SES.me;
+      OneSignalDeferred.push(async (OS) => { try { await OS.login(me); } catch (e) {} });
+    } else if (!SES.me && PUSHME) {
+      PUSHME = null;
+      OneSignalDeferred.push(async (OS) => { try { await OS.logout(); } catch (e) {} });
+    }
+  } catch (e) {}
+}, 2000);
 let CI = 0;
 function slidesHtml() {
   const sl = [{ img: GROUPIMG, cap: "Some of the Dreams to Reality Members on Outing", g: 1 }].concat(MEMBERS.map((m) => ({ img: ph(m.id), cap: m.name })));
@@ -7784,6 +7818,18 @@ const ACT = {
     render();
     const ta = $("#mt");
     if (ta) ta.focus();
+  },
+  pushOn() {
+    OneSignalDeferred.push(async (OS) => {
+      try {
+        await OS.Notifications.requestPermission();
+        if (SES.me) await OS.login(SES.me);
+        toast(Notification.permission === "granted" ? "Phone notifications are on" : "Notifications were not allowed");
+      } catch (e) {
+        toast("Could not turn on notifications");
+      }
+      render();
+    });
   },
   msgMenu(t) {
     const m = DB.msgs.find((x) => x.id === t.dataset.id);
