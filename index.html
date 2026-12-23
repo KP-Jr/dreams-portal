@@ -320,6 +320,8 @@ html,body{background-color:#040207}
 .btn svg{width:16px;height:16px;vertical-align:-3px;flex:none}
 .btn.sm{display:inline-flex;align-items:center;gap:6px;width:auto}
 #bday .bdn{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;text-shadow:0 2px 16px #000,0 0 24px rgba(209,31,182,.8)}
+.bub.me{background:linear-gradient(115deg,rgba(47,124,240,.55),rgba(138,43,226,.55) 55%,rgba(209,31,182,.55))!important;backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.14)}
+.bub.th{background:rgba(255,255,255,.09)!important;backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
@@ -6766,12 +6768,12 @@ function celebrate() {
     $("#app").classList.remove("blur");
     setTimeout(() => o.remove(), 450);
   };
-  setTimeout(end, 50000);
+  setTimeout(end, 25000);
   (function loop(now) {
     if (done) return;
     const e = now - t0;
     cx.clearRect(0, 0, W, H);
-    if (e < 48000) {
+    if (e < 23000) {
       if (Math.random() < .09) B.push({ x: Math.random() * W, y: H + 70 * dpr, r: (22 + Math.random() * 18) * dpr, v: (1.8 + Math.random() * 2.4) * dpr, c: rc(), pop: H * (.1 + Math.random() * .6), ph: Math.random() * 6 });
       if (Math.random() < .3) P.push({ x: Math.random() * W, y: -20, vx: (Math.random() - .5) * 3 * dpr, vy: (2 + Math.random() * 3) * dpr, w: (4 + Math.random() * 6) * dpr, c: rc(), r: Math.random() * 6, vr: (Math.random() - .5) * .4, rib: Math.random() < .5, a: 1 });
     }
@@ -6806,7 +6808,7 @@ function celebrate() {
       p.vy += .12 * dpr;
       p.vx *= .99;
       p.r += p.vr;
-      if (e > 48800) p.a -= .02;
+      if (e > 23800) p.a -= .02;
       if (p.y > H + 30 || p.a <= 0) {
         P.splice(i, 1);
         continue;
