@@ -6695,7 +6695,7 @@ setInterval(() => {
     if (SES.me && PUSHME !== SES.me) {
       PUSHME = SES.me;
       const me = SES.me;
-      OneSignalDeferred.push(async (OS) => { try { await OS.login(me); } catch (e) {} });
+      OneSignalDeferred.push(async (OS) => { try { await OS.login(me); if (Notification.permission === "granted") await OS.User.PushSubscription.optIn(); } catch (e) {} });
     } else if (!SES.me && PUSHME) {
       PUSHME = null;
       OneSignalDeferred.push(async (OS) => { try { await OS.logout(); } catch (e) {} });
@@ -7824,6 +7824,7 @@ const ACT = {
       try {
         await OS.Notifications.requestPermission();
         if (SES.me) await OS.login(SES.me);
+        if (Notification.permission === "granted") await OS.User.PushSubscription.optIn();
         toast(Notification.permission === "granted" ? "Phone notifications are on" : "Notifications were not allowed");
       } catch (e) {
         toast("Could not turn on notifications");
