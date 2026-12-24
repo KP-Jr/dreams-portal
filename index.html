@@ -353,7 +353,7 @@ b,strong,th,h1,h2,h3,h4{font-weight:600}
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function (OneSignal) {
   try {
-    await OneSignal.init({ appId: "7aa9b23f-1533-4c0f-ab65-84247719ee93", serviceWorkerPath: "OneSignalSDKWorker.js", serviceWorkerParam: { scope: "/dreams-portal/" }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true });
+    await OneSignal.init({ appId: "7aa9b23f-1533-4c0f-ab65-84247719ee93", serviceWorkerPath: "dreams-portal/OneSignalSDKWorker.js", serviceWorkerParam: { scope: "/dreams-portal/" }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true });
   } catch (e) {}
 });
 </script>
