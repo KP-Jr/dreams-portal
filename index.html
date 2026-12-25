@@ -6691,12 +6691,34 @@ function homeView() {
   <div class="ic" data-a="notifs" id="bell">${I.bell}${un ? `<span class="badge">${un}</span>` : ""}</div>
   <div class="ic" data-a="logout" title="Log out">${I.out}</div></div>
   <div class="hgreet"><div class="d">${dt}</div><h1>${greetWord()}, ${esc(GN[me.id] || me.short)}</h1><div class="s">${MEMBERS.length} members \xB7 ${up} upcoming event${up === 1 ? "" : "s"}</div></div>
-  ${pushBanner()}${slidesHtml()}
+  ${installBanner()}${pushBanner()}${slidesHtml()}
   <div class="rtitle">RULES AND REGULATIONS</div><div class="rbox" id="rules">${rulesInner()}</div>${momBar()}`;
+}
+let INSTALLEV = null, INSLATER = false;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  INSTALLEV = e;
+  try { if (R.v === "home" && SES.me) render(); } catch (x) {}
+});
+window.addEventListener("appinstalled", () => {
+  INSTALLEV = null;
+  try { if (R.v === "home" && SES.me) render(); } catch (x) {}
+});
+function isStandalone() {
+  return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+}
+function isIOS() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function installBanner() {
+  if (isStandalone()) return "";
+  if (isIOS()) return `<div class="pbn"><div class="grow2"><b>Add the portal to your home screen</b><div class="xs mut">Get it like an app, and receive phone notifications.</div></div><button class="btn sm" data-a="installHow">Show me how</button></div>`;
+  if (INSTALLEV && !INSLATER) return `<div class="pbn"><div class="grow2"><b>Install the portal app</b><div class="xs mut">Add it to your home screen or desktop.</div></div><button class="btn sm" data-a="installApp">Install</button><button class="btn sm ghost" data-a="installLater">Later</button></div>`;
+  return "";
 }
 function pushBanner() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = window.matchMedia && matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  if (ios && !standalone) return `<div class="pbn"><div class="grow2"><b>Get phone notifications</b><div class="xs mut">On iPhone: tap the Share button, choose <b>Add to Home Screen</b>, then open the portal from its icon.</div></div></div>`;
+  if (ios && !standalone) return "";
   if (!("Notification" in window)) return "";
   if (Notification.permission === "default") return `<div class="pbn"><div class="grow2"><b>Phone notifications</b><div class="xs mut">Get a pop-up for messages and announcements.</div></div><button class="btn sm" data-a="pushOn">Turn on</button></div>`;
   if (Notification.permission === "denied") return `<div class="pbn"><div class="grow2"><b>Notifications are blocked</b><div class="xs mut">Open the browser's site settings for this page and allow Notifications.</div></div></div>`;
@@ -7921,6 +7943,23 @@ const ACT = {
     render();
     const ta = $("#mt");
     if (ta) ta.focus();
+  },
+  async installApp() {
+    const ev = INSTALLEV;
+    if (!ev) return;
+    try {
+      ev.prompt();
+      await ev.userChoice;
+    } catch (x) {}
+    INSTALLEV = null;
+    render();
+  },
+  installLater() {
+    INSLATER = true;
+    render();
+  },
+  installHow() {
+    sheet(`<h3>Add to Home Screen (iPhone)</h3><ol class="xs" style="line-height:1.9;padding-left:18px;margin:8px 0 12px"><li>Open this page in <b>Safari</b> (if you are in WhatsApp, tap the compass icon or <b>Open in Safari</b>).</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li><li>Open the portal from its new <b>icon</b>, log in, then tap <b>Turn on</b> and <b>Allow</b> to get notifications.</li></ol><button class="btn ghost block" data-a="closeSheet">Close</button>`);
   },
   pushOn() {
     OneSignalDeferred.push(async (OS) => {
